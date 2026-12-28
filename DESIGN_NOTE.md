@@ -6,7 +6,7 @@ The interface pairs a calm, illustrated resident profile with a voice-first conv
 
 ## Limitations
 
-The scripted persona uses keywords and is less flexible than the model. The safety detector uses patterns and cannot reliably distinguish every roleplay statement from genuine distress. It is not a clinical risk assessment or emergency service. Feedback is heuristic and cannot measure vocal pacing, nonverbal behavior or intent. Voice availability, quality, privacy and recognition vary across browsers. Sessions live in browser memory and are limited to 100 student turns. No authentication, durable storage or institutional reporting is included.
+The scripted persona uses keywords and is less flexible than the model. The safety detector uses patterns and cannot reliably distinguish every roleplay statement from genuine distress. It is not a clinical risk assessment or emergency service. Feedback is heuristic and cannot measure vocal pacing, nonverbal behavior or intent. Distress disclosures pause the simulation and are excluded from communication scores. Voice availability, quality, privacy and recognition vary across browsers. Sessions live in browser memory and are limited to 100 student turns. No authentication, durable storage or institutional reporting is included.
 
 ## Estimated cost per session
 

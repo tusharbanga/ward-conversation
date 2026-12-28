@@ -32,7 +32,9 @@ export function demoReply(history) {
   return "I’m not quite ready, dear. Is it morning already? I’d rather not get into a cold shower just now."
 }
 export function evaluate(history) {
-  const turns=history.filter(x=>x.role==='user')
+  // A genuine distress disclosure triggers a safety pause; it is not a
+  // communication attempt and must not lower the learner's practice scores.
+  const turns=history.filter(x=>x.role==='user'&&!distress(x.content))
   const defs=[
     ['Communication','care','Acknowledged feelings or offered reassurance.','Try reflecting Margaret’s concerns and allowing time to respond.'],
     ['Consent','choice','Asked permission or offered a choice.','Ask what she would prefer and make room for a refusal.'],

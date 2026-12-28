@@ -7,6 +7,7 @@ import './style.css'
 const initial="Oh, a shower now? I’m feeling a bit cold, dear. Is it morning already? I’d rather stay here a little longer."
 const openingMessage=content=>({role:'assistant',content})
 const time=()=>new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})
+const isForceful=text=>/\b(hurry|now|must|have to|no choice|stop complaining|don't be silly|be quick|just do it|obey)\b/i.test(text)
 async function api(url,body){
  const r=await fetch('/api/'+url,{method:body?'POST':'GET',headers:body?{'Content-Type':'application/json'}:undefined,body:body?JSON.stringify(body):undefined})
  const data=await r.json()
@@ -25,7 +26,7 @@ function App(){
  useEffect(()=>{api('config').then(c=>{setMode(c.mode);setMessages([openingMessage(c.opening)]);setReady(true)}).catch(()=>setError('Cannot connect to the training server. Refresh after starting it.'));return()=>{session.current++;recognition.current?.abort();window.speechSynthesis?.cancel()}},[])
  useEffect(()=>{ttsRef.current=tts;if(!tts){window.speechSynthesis?.cancel();setSpeaking(false)}},[tts])
  useEffect(()=>{if(first.current){first.current=false;return}bottom.current?.scrollIntoView({block:'nearest',behavior:'smooth'})},[messages,interim,transcript])
- function speak(content){
+ function speak(content,forceful=false){
   if(!ttsRef.current||!('speechSynthesis' in window))return
   const synth=window.speechSynthesis
   synth.cancel()
@@ -33,7 +34,7 @@ function App(){
   const voices=synth.getVoices().filter(v=>v.lang.startsWith('en'))
   const voice=voices.find(v=>/Samantha|Karen|Moira|Fiona|Serena|Victoria|Google UK English Female/i.test(v.name))||voices.find(v=>/female|zira|susan/i.test(v.name))||voices[0]
   if(voice)u.voice=voice
-  u.rate=.87;u.pitch=.92
+  u.rate=forceful ? 0.74 : 0.9;u.pitch=forceful ? 0.68 : 1.08
   u.onstart=()=>setSpeaking(true);u.onend=u.onerror=()=>setSpeaking(false)
   synth.speak(u)
  }
@@ -52,7 +53,7 @@ function App(){
    const result=await api('turn',{history:h})
    if(id!==session.current)return
    if(result.paused){setPaused(true);setError(result.message)}
-   else{setMessages([...h,{role:'assistant',content:result.reply,time:time()}]);speak(result.reply)}
+   else{setMessages([...h,{role:'assistant',content:result.reply,time:time()}]);speak(result.reply,isForceful(clean))}
   }catch(e){if(id===session.current){setError(e.message+' Your message was not processed.');setMessages(messages);setDraft(clean)}}
   finally{if(id===session.current){setBusy(false);pending.current=false}}
  }

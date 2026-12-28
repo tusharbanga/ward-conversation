@@ -3,7 +3,7 @@ if(fs.existsSync('.env')) process.loadEnvFile('.env')
 import express from 'express'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
-import {distress,safetyMessage,demoReply,evaluate,opening} from './engine.js'
+import {distress,safetyMessage,demoReply,evaluate,opening,signals} from './engine.js'
 const app=express()
 app.use(express.json({limit:'256kb'}))
 const key=process.env.GROQ_API_KEY
@@ -21,7 +21,14 @@ app.post('/api/turn',async(req,res)=>{
   if(!key) return res.json({reply:demoReply(h)})
   try {
     const messages=h.map(({role,content})=>({role,content}))
-    const r=await fetch(endpoint,{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({model,messages:[{role:'system',content:system},...messages],temperature:0.75,max_tokens:180}),signal:AbortSignal.timeout(30000)})
+    const lastTurn=signals(h.at(-1).content)
+    const guidance=lastTurn.force
+      ? 'The student just pressured you or gave you an order. Your next reply MUST clearly sound hurt, anxious, or defensive. Say that you are not ready and ask them not to rush or command you. Do not agree to showering, thank them warmly, or sound reassured. Stay in character in 1–3 short sentences.'
+      : lastTurn.care||lastTurn.choice||lastTurn.dignity
+        ? 'The student just showed care, offered choice, or respected your dignity. Sound warmer and less guarded than you would with a forceful student. Acknowledge their specific offer or concern, but keep your right to decline and do not claim the shower happened.'
+        : ''
+    const prompt=[{role:'system',content:system},...(guidance?[{role:'system',content:guidance}]:[]),...messages]
+    const r=await fetch(endpoint,{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({model,messages:prompt,temperature:0.75,max_tokens:180}),signal:AbortSignal.timeout(30000)})
     if(!r.ok) { const detail=await r.text(); console.error('Groq API error',r.status,detail); throw new Error('Provider unavailable') }
     const data=await r.json()
     const reply=data.choices?.[0]?.message?.content?.trim()
